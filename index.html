@@ -172,16 +172,17 @@ function stopDuelTimers(){clearInterval(duelTimer);duelTimer=null;clearTimers();
 function showDuelResult(data){
  const results=$("duel-results"),comment=$("duel-comment");results.replaceChildren();comment.hidden=false;
  const result=data.result;
- if(!result){comment.textContent="Оба раунда сохранены и расшифрованы, но ИИ-судья не смог выставить оценку. "+(data.judge_error||"Попробуй повторить дуэль позже.");return;}
+ 
  const scores=result.scores||{};
  for(const key of ["one","two"]){
   const score=scores[key]||{},card=document.createElement("article");card.className="duel-result-card";
   const heading=document.createElement("h3");heading.textContent=duelNames[key==="one"?0:1]+(result.winner===key?" · ПОБЕДИТЕЛЬ":"");
   const values=document.createElement("p");values.textContent="Рифмы: "+(score.rhyme_usage??"—")+"/10 · Флоу: "+(score.flow_text??"—")+"/10 · Связность: "+(score.coherence??"—")+"/10 · Оригинальность: "+(score.creativity??"—")+"/10 · Техника: "+(score.technique??"—")+"/10";
-  const total=document.createElement("strong");total.textContent="Итог: "+(score.total??"—")+"/50";
+  const total=document.createElement("strong");total.textContent=result?"Итог: "+(score.total??"—")+"/50":"Оценка пока недоступна";
   const stats=document.createElement("p");const m=data[key==="one"?"matches_one":"matches_two"]||{};stats.textContent="Совпало слов: "+(m.matched_word_count??"—")+" · Рифмопаков с 2+ попаданиями: "+(m.matched_pack_count??"—");
-  card.append(heading,values,total,stats);results.append(card);
+  const transcript=document.createElement("p");transcript.className="duel-transcript";transcript.textContent=data[key==="one"?"transcript_one":"transcript_two"]||"Транскрипция не получена";card.append(heading,values,total,stats,transcript);results.append(card);
  }
+ if(!result){comment.textContent="Обе записи расшифрованы и сохранены, но ИИ-судья не смог выставить оценку. "+(data.judge_error||"Попробуй повторить дуэль позже.");return;}
  const winner=result.winner==="draw"?"НИЧЬЯ":duelNames[result.winner==="one"?0:1]+" ПОБЕЖДАЕТ";
  comment.textContent=winner+". "+(result.comment||"")+
   (result.strengths?.one?"\n\n"+duelNames[0]+": "+result.strengths.one:"")+
@@ -190,7 +191,7 @@ function showDuelResult(data){
 async function uploadDuelRound(blob,index){
  const form=new FormData();form.append("duel_id",duelId);form.append("player",index===0?"one":"two");
  form.append("packs",JSON.stringify(duelPacks.map(item=>({words:item.words}))));
- form.append("file",blob,"oriant-flow-duel-"+(index+1)+".webm");
+ form.append("file",blob,"oriant-flow-duel-"+(index+1)+(blob.type.includes("mp4")?".mp4":".webm"));
  const response=await fetch(SUPABASE_URL+"/functions/v1/rap-duel",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY},body:form});
  const data=await response.json();if(!response.ok)throw new Error(data.error||"Не удалось обработать запись.");
  return data;
@@ -214,7 +215,7 @@ async function finishDuelRound(){
   duelStatus("Обе записи расшифрованы. GPT-6 Luna сравнивает выступления…");
   showDuelResult(data);
   if(!data.result&&data.judge_error)$("duel-comment").hidden=false;
-  duelStatus("Дуэль завершена. Транскрипции и результат сохранены в Supabase.");
+  duelStatus("Дуэль завершена. Транскрипции сохранены в Supabase.");
   $("duel-start").disabled=false;$("duel-start").textContent="Новая дуэль ↗";
   duelInProgress=false;startButton.disabled=false;$("next").disabled=false;
   if(duelStream){duelStream.getTracks().forEach(track=>track.stop());duelStream=null;}
@@ -227,8 +228,9 @@ async function beginDuelRound(index){
  $("duel-results").replaceChildren();$("duel-comment").hidden=true;
  duelStatus("Запись идёт. Читай в микрофон — осталось 30 секунд.");
  activePack=[];packIndex=4;showWord();tick();schedule();
- const mimeType=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":"audio/webm";
- duelRecorder=new MediaRecorder(duelStream,{mimeType});
+ const supported=["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(type=>typeof MediaRecorder.isTypeSupported!=="function"||MediaRecorder.isTypeSupported(type));
+ const mimeType=supported||"";
+ duelRecorder=new MediaRecorder(duelStream,mimeType?{mimeType}:undefined);
  duelRecorder.ondataavailable=event=>{if(event.data&&event.data.size)duelChunks.push(event.data);};
  duelRecorder.start(250);
  duelDeadline=Date.now()+30000;duelClock(30);
