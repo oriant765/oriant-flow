@@ -21,6 +21,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;ba
 .select{width:100%;background:#242424;color:#eee;border:1px solid #3b3b3b;padding:12px;border-radius:8px;font:600 12px Manrope}.field{margin-top:19px}.field .label{display:block;margin-bottom:10px}.timer{font:600 44px Oswald;margin-top:10px}
 .bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0 56px}.info{display:flex;gap:14px}.icon{width:34px;height:34px;flex:none;border-radius:9px;background:#2c321a;color:var(--lime);display:grid;place-items:center}.info strong{display:block;font-size:12px;margin:1px 0 5px}.info p{margin:0;color:#888;font-size:11px;line-height:1.6}
 footer{border-top:1px solid var(--line);padding:22px 0 30px;color:#666;font-size:10px;letter-spacing:1px;display:flex;justify-content:space-between}
+.batch-panel{margin:0 0 16px}.batch-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.batch-desc{color:#999;font-size:12px;line-height:1.6;margin:8px 0 18px}.batch-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.batch-input{width:100%;background:#242424;color:#eee;border:1px solid #3b3b3b;padding:12px;border-radius:8px;font:600 12px Manrope}.batch-results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.batch-card{border:1px solid #373737;background:#202020;border-radius:10px;padding:13px;min-width:0}.batch-card small{display:block;color:var(--lime);font-size:9px;letter-spacing:1.4px;font-weight:800;margin-bottom:8px}.batch-card strong{display:block;font:600 19px/1.35 Oswald;overflow-wrap:anywhere}.batch-card em{display:block;color:#888;font-size:10px;font-style:normal;margin-top:7px}.batch-status{font-size:11px;color:#999;margin-top:12px;min-height:16px}
+@media(max-width:760px){.batch-results{grid-template-columns:repeat(2,minmax(0,1fr))}.batch-fields{grid-template-columns:1fr}}
 @media(max-width:760px){.studio,.bottom{grid-template-columns:1fr}.hero{padding-top:38px}.panel{padding:18px}.tag{display:none}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:first-child{grid-column:1/-1}footer{gap:12px;flex-direction:column}}@media(max-width:430px){.side{display:flex}.controls .btn{padding:13px 12px}.wrap{width:calc(100% - 28px)}}
 </style>
 </head>
@@ -36,6 +38,16 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:#666;font-size
 <div class="panel"><div class="panel-head"><span class="label">Темп бита</span><span class="label">BPM</span></div><div class="metric"><div class="bpm" id="bpmValue">90 <small>BPM</small></div></div><input id="bpm" type="range" min="60" max="160" value="90"><div class="range-labels"><span>60 · SLOW</span><span>160 · FAST</span></div><div class="field"><label class="label" for="style">Стиль звучания</label><select class="select" id="style"><option value="trap">Trap</option><option value="boombap">Boom bap</option><option value="drill">Drill</option><option value="random">Сюрприз</option></select></div></div>
 <div class="panel"><div class="panel-head"><span class="label">Раунд</span><span class="label">ТАЙМЕР</span></div><div class="timer" id="timer">01:00 <small>мин</small></div><div class="field"><label class="label" for="duration">Длительность</label><select class="select" id="duration"><option value="60">1 минута</option><option value="120">2 минуты</option><option value="180">3 минуты</option><option value="300">5 минут</option></select></div></div>
 </div></section>
+<section class="panel batch-panel">
+ <div class="batch-top"><div><div class="label">AI RHYME GENERATOR · 20 × 4</div><div style="font:600 26px Oswald;margin-top:7px">НОВЫЕ РИФМОПАКИ</div></div><button class="btn primary" id="generate-batch">Сгенерировать 20 групп ↗</button></div>
+ <p class="batch-desc">Одна генерация создаёт 20 разных рифмующихся групп по четыре слова. Результат сохраняется в Supabase на 4 дня.</p>
+ <div class="batch-fields">
+  <input class="batch-input" id="batch-topic" type="text" maxlength="100" placeholder="Тема (необязательно), например: ночной город">
+  <input class="batch-input" id="batch-seed" type="text" maxlength="40" placeholder="Слово для первой рифмы (необязательно)">
+ </div>
+ <div class="batch-status" id="batch-status" aria-live="polite">Готов к генерации.</div>
+ <div class="batch-results" id="batch-results"></div>
+</section>
 <section class="bottom"><div class="panel info"><div class="icon">♫</div><div><strong>Рифмы по четыре</strong><p>Слова идут наборами по четыре и рифмуются между собой. Успей связать их в строки.</p></div></div><div class="panel info"><div class="icon">↗</div><div><strong>Прокачивай флоу</strong><p>Меняй темп и стиль, тренируй реакцию, ритмику и панчлайны.</p></div></div></section>
 </main><footer><span>RUSSIAN FLOW © 2026</span><span>СОЗДАНО ДЛЯ ТВОЕГО ФЛОУ</span></footer>
 </div>
@@ -95,6 +107,33 @@ function showWord(){
  }
  if(packIndex<activePack.length)displayWord(activePack[packIndex]);
 }
+async function generateBatch(){
+ const button=$("generate-batch"),status=$("batch-status"),results=$("batch-results");
+ button.disabled=true;button.textContent="Генерирую…";status.textContent="ApiMira создаёт 20 рифмопаков — это может занять немного времени.";results.replaceChildren();
+ try{
+  const response=await fetch(SUPABASE_URL+"/functions/v1/rap-rhyme-generator",{
+   method:"POST",
+   headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY},
+   body:JSON.stringify({action:"generate_batch",style:selectedStyle(),topic:$("batch-topic").value.trim(),seed_word:$("batch-seed").value.trim()})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
+  if(!Array.isArray(data.packs)||data.packs.length!==20)throw new Error("Сервер вернул неполный набор. Попробуй ещё раз.");
+  const fragment=document.createDocumentFragment();
+  data.packs.forEach(pack=>{
+   const card=document.createElement("article");card.className="batch-card";
+   const number=document.createElement("small");number.textContent="ГРУППА "+String(pack.group_number).padStart(2,"0");
+   const words=document.createElement("strong");words.textContent=pack.words.join(" · ");
+   card.append(number,words);
+   if(pack.rhyme_sound){const sound=document.createElement("em");sound.textContent="Созвучие: "+pack.rhyme_sound;card.append(sound);}
+   fragment.append(card);
+  });
+  results.append(fragment);
+  status.textContent="Готово: "+data.total_groups+" групп · "+data.total_words+" слов. Сохранено в базе на 4 дня.";
+ }catch(error){status.textContent=error instanceof Error?error.message:"Не удалось сгенерировать слова.";}
+ finally{button.disabled=false;button.textContent="Сгенерировать ещё 20 ↗";}
+}
+$("generate-batch").addEventListener("click",generateBatch);
 function ensureAudio(){
  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
  if(!AudioContextClass)return false;
