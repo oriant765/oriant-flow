@@ -24,6 +24,10 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:#666;font-size
 .batch-panel{margin:0 0 16px}.batch-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.batch-desc{color:#999;font-size:12px;line-height:1.6;margin:8px 0 18px}.batch-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.batch-input{width:100%;background:#242424;color:#eee;border:1px solid #3b3b3b;padding:12px;border-radius:8px;font:600 12px Manrope}.batch-results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.batch-card{border:1px solid #373737;background:#202020;border-radius:10px;padding:13px;min-width:0}.batch-card small{display:block;color:var(--lime);font-size:9px;letter-spacing:1.4px;font-weight:800;margin-bottom:8px}.batch-card strong{display:block;font:600 19px/1.35 Oswald;overflow-wrap:anywhere}.batch-card em{display:block;color:#888;font-size:10px;font-style:normal;margin-top:7px}.batch-status{font-size:11px;color:#999;margin-top:12px;min-height:16px}
 @media(max-width:760px){.batch-results{grid-template-columns:repeat(2,minmax(0,1fr))}.batch-fields{grid-template-columns:1fr}}
 @media(max-width:760px){.studio,.bottom{grid-template-columns:1fr}.hero{padding-top:38px}.panel{padding:18px}.tag{display:none}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:first-child{grid-column:1/-1}footer{gap:12px;flex-direction:column}}@media(max-width:430px){.side{display:flex}.controls .btn{padding:13px 12px}.wrap{width:calc(100% - 28px)}}
+
+.duel-panel{margin:0 0 16px}.duel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.duel-title{font:600 27px Oswald;margin-top:7px}.duel-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 14px}.duel-player{width:100%;background:#242424;color:#eee;border:1px solid #3b3b3b;padding:12px;border-radius:8px;font:600 12px Manrope}.duel-stage{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;border:1px solid #373737;background:linear-gradient(120deg,#20251a,#191919);border-radius:12px;padding:18px;margin-top:14px}.duel-person{text-align:center;min-width:0}.duel-person small{display:block;color:#888;font-size:9px;letter-spacing:1.5px;font-weight:800}.duel-person strong{display:block;font:600 19px Oswald;margin-top:5px;overflow-wrap:anywhere}.duel-clock{font:600 43px Oswald;color:var(--lime);font-variant-numeric:tabular-nums}.duel-status{font-size:11px;color:#999;line-height:1.7;margin-top:13px;min-height:18px}.duel-results{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.duel-result-card{border:1px solid #373737;border-radius:10px;padding:14px;background:#202020;min-width:0}.duel-result-card h3{font:600 19px Oswald;margin:0 0 8px}.duel-result-card p{font-size:11px;color:#aaa;line-height:1.6;overflow-wrap:anywhere}.duel-result-card strong{color:var(--lime)}.duel-comment{border:1px solid #373737;border-radius:10px;padding:15px;margin-top:10px;color:#ccc;font-size:12px;line-height:1.7}.duel-transcript{white-space:pre-wrap;max-height:180px;overflow:auto;color:#999;font-size:10px;line-height:1.6;margin-top:9px}
+@media(max-width:760px){.duel-fields,.duel-results{grid-template-columns:1fr}.duel-stage{gap:6px;padding:12px}.duel-clock{font-size:34px}.duel-person strong{font-size:16px}}
+
 </style>
 </head>
 <body><div class="wrap">
@@ -48,6 +52,25 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:#666;font-size
  <div class="batch-status" id="batch-status" aria-live="polite">Готов к генерации.</div>
  <div class="batch-results" id="batch-results"></div>
 </section>
+
+<section class="panel duel-panel" id="duel-panel">
+ <div class="duel-head"><div><div class="label">FREESTYLE BATTLE · 1 VS 1</div><div class="duel-title">РЭП-ДУЭЛЬ</div></div><span class="live"><i class="dot"></i><span>2 РАУНДА · 30 СЕКУНД</span></span></div>
+ <p class="batch-desc">Два участника читают по очереди. Микрофон записывает каждый раунд, Groq расшифровывает текст, а GPT-6 Luna сравнивает рифмы и выбирает победителя.</p>
+ <div class="duel-fields">
+  <input class="duel-player" id="duel-player-one" maxlength="32" value="Участник 1" placeholder="Первый участник">
+  <input class="duel-player" id="duel-player-two" maxlength="32" value="Участник 2" placeholder="Второй участник">
+ </div>
+ <div class="controls"><button class="btn primary" id="duel-start">Начать дуэль ↗</button></div>
+ <div class="duel-stage">
+  <div class="duel-person"><small>СЕЙЧАС ЧИТАЕТ</small><strong id="duel-current">ГОТОВЫ?</strong></div>
+  <div class="duel-clock" id="duel-clock">00:30</div>
+  <div class="duel-person"><small>РАУНД</small><strong id="duel-round">1 / 2</strong></div>
+ </div>
+ <div class="duel-status" id="duel-status" aria-live="polite">Разреши доступ к микрофону, когда будешь готов начать.</div>
+ <div class="duel-results" id="duel-results"></div>
+ <div class="duel-comment" id="duel-comment" hidden></div>
+</section>
+
 <section class="bottom"><div class="panel info"><div class="icon">♫</div><div><strong>Рифмы по четыре</strong><p>Слова идут наборами по четыре и рифмуются между собой. Успей связать их в строки.</p></div></div><div class="panel info"><div class="icon">↗</div><div><strong>Прокачивай флоу</strong><p>Меняй темп и стиль, тренируй реакцию, ритмику и панчлайны.</p></div></div></section>
 </main><footer><span>ORIANT FLOW © 2026</span><span>СОЗДАНО ДЛЯ ТВОЕГО ФЛОУ</span></footer>
 </div>
@@ -94,15 +117,21 @@ function requestAIPack(s){
  }).then(response=>{if(!response.ok)throw new Error("HTTP "+response.status);return response.json();})
  .then(data=>{
   if(Array.isArray(data.words)&&data.words.length===4&&data.words.every(w=>typeof w==="string")){
-   activePack=data.words;packIndex=0;
+   activePack=data.words;packIndex=0;trackDuelPack(activePack);
    if(running)updateStatus("БИТ ИГРАЕТ");
   }
  }).catch(error=>console.warn("AI rhyme generation unavailable:",error))
  .finally(()=>{loadingPack=false;});
 }
+function trackDuelPack(pack){
+ if(!duelRecording||!Array.isArray(pack)||pack.length!==4)return;
+ const signature=pack.join("|").toLowerCase();
+ if(duelPacks.some(item=>item.signature===signature))return;
+ duelPacks.push({signature,words:pack.slice()});
+}
 function showWord(){
  if(!activePack.length||packIndex>=4){
-  const s=selectedStyle();activePack=chooseLocalPack(s);packIndex=0;
+  const s=selectedStyle();activePack=chooseLocalPack(s);packIndex=0;trackDuelPack(activePack);
   requestAIPack(s);
  }
  if(packIndex<activePack.length)displayWord(activePack[packIndex]);
@@ -129,11 +158,108 @@ async function generateBatch(){
    fragment.append(card);
   });
   results.append(fragment);
-  status.textContent="Готово: "+data.total_groups+" групп · "+data.total_words+" слов. Сохранено в базе на 4 дня.";
+  status.textContent="Готово: "+data.total_groups+" групп · "+data.total_words+" слов. Сохранено в базе на 24 часа.";
  }catch(error){status.textContent=error instanceof Error?error.message:"Не удалось сгенерировать слова.";}
  finally{button.disabled=false;button.textContent="Сгенерировать ещё 20 ↗";}
 }
 $("generate-batch").addEventListener("click",generateBatch);
+
+let duelInProgress=false,duelRecording=false,duelStream=null,duelRecorder=null,duelChunks=[],duelTimer=null,duelDeadline=0;
+let duelId=null,duelPlayerIndex=0,duelPacks=[],duelNames=["Участник 1","Участник 2"];
+function duelStatus(message){$("duel-status").textContent=message;}
+function duelClock(seconds){const s=Math.max(0,seconds);$("duel-clock").textContent="00:"+String(Math.ceil(s)).padStart(2,"0");}
+function stopDuelTimers(){clearInterval(duelTimer);duelTimer=null;clearTimers();running=false;duelRecording=false;}
+function showDuelResult(data){
+ const results=$("duel-results"),comment=$("duel-comment");results.replaceChildren();comment.hidden=false;
+ const result=data.result;
+ if(!result){comment.textContent="Оба раунда сохранены и расшифрованы, но ИИ-судья не смог выставить оценку. "+(data.judge_error||"Попробуй повторить дуэль позже.");return;}
+ const scores=result.scores||{};
+ for(const key of ["one","two"]){
+  const score=scores[key]||{},card=document.createElement("article");card.className="duel-result-card";
+  const heading=document.createElement("h3");heading.textContent=duelNames[key==="one"?0:1]+(result.winner===key?" · ПОБЕДИТЕЛЬ":"");
+  const values=document.createElement("p");values.textContent="Рифмы: "+(score.rhyme_usage??"—")+"/10 · Флоу: "+(score.flow_text??"—")+"/10 · Связность: "+(score.coherence??"—")+"/10 · Оригинальность: "+(score.creativity??"—")+"/10 · Техника: "+(score.technique??"—")+"/10";
+  const total=document.createElement("strong");total.textContent="Итог: "+(score.total??"—")+"/50";
+  const stats=document.createElement("p");const m=data[key==="one"?"matches_one":"matches_two"]||{};stats.textContent="Совпало слов: "+(m.matched_word_count??"—")+" · Рифмопаков с 2+ попаданиями: "+(m.matched_pack_count??"—");
+  card.append(heading,values,total,stats);results.append(card);
+ }
+ const winner=result.winner==="draw"?"НИЧЬЯ":duelNames[result.winner==="one"?0:1]+" ПОБЕЖДАЕТ";
+ comment.textContent=winner+". "+(result.comment||"")+
+  (result.strengths?.one?"\n\n"+duelNames[0]+": "+result.strengths.one:"")+
+  (result.strengths?.two?"\n"+duelNames[1]+": "+result.strengths.two:"");
+}
+async function uploadDuelRound(blob,index){
+ const form=new FormData();form.append("duel_id",duelId);form.append("player",index===0?"one":"two");
+ form.append("packs",JSON.stringify(duelPacks.map(item=>({words:item.words}))));
+ form.append("file",blob,"oriant-flow-duel-"+(index+1)+".webm");
+ const response=await fetch(SUPABASE_URL+"/functions/v1/rap-duel",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY},body:form});
+ const data=await response.json();if(!response.ok)throw new Error(data.error||"Не удалось обработать запись.");
+ return data;
+}
+async function finishDuelRound(){
+ stopDuelTimers();duelClock(0);
+ duelStatus("Раунд завершён. Отправляю запись в Groq на расшифровку…");
+ const recorder=duelRecorder;duelRecorder=null;
+ const blob=await new Promise(resolve=>{
+  if(!recorder){resolve(new Blob(duelChunks,{type:"audio/webm"}));return;}
+  recorder.onstop=()=>resolve(new Blob(duelChunks,{type:recorder.mimeType||"audio/webm"}));
+  if(recorder.state!=="inactive")recorder.stop();else resolve(new Blob(duelChunks,{type:recorder.mimeType||"audio/webm"}));
+ });
+ if(!(blob instanceof Blob)||blob.size<1000)throw new Error("Запись получилась пустой. Проверь микрофон и попробуй снова.");
+ const data=await uploadDuelRound(blob,duelPlayerIndex);
+ if(duelPlayerIndex===0){
+  duelStatus("Первый раунд расшифрован и сохранён. Готовится ход второго участника…");
+  await new Promise(resolve=>window.setTimeout(resolve,900));
+  await beginDuelRound(1);
+ }else{
+  duelStatus("Обе записи расшифрованы. GPT-6 Luna сравнивает выступления…");
+  showDuelResult(data);
+  if(!data.result&&data.judge_error)$("duel-comment").hidden=false;
+  duelStatus("Дуэль завершена. Транскрипции и результат сохранены в Supabase.");
+  $("duel-start").disabled=false;$("duel-start").textContent="Новая дуэль ↗";
+  duelInProgress=false;
+  if(duelStream){duelStream.getTracks().forEach(track=>track.stop());duelStream=null;}
+  $("duel-current").textContent="ФИНИШ";$("duel-round").textContent="2 / 2";
+ }
+}
+async function beginDuelRound(index){
+ duelPlayerIndex=index;duelPacks=[];duelChunks=[];duelRecording=true;running=true;
+ $("duel-current").textContent=duelNames[index];$("duel-round").textContent=(index+1)+" / 2";
+ $("duel-results").replaceChildren();$("duel-comment").hidden=true;
+ duelStatus("Запись идёт. Читай в микрофон — осталось 30 секунд.");
+ activePack=[];packIndex=4;showWord();tick();schedule();
+ const mimeType=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":"audio/webm";
+ duelRecorder=new MediaRecorder(duelStream,{mimeType});
+ duelRecorder.ondataavailable=event=>{if(event.data&&event.data.size)duelChunks.push(event.data);};
+ duelRecorder.start(250);
+ duelDeadline=Date.now()+30000;duelClock(30);
+ duelTimer=window.setInterval(()=>{
+  const left=Math.max(0,(duelDeadline-Date.now())/1000);duelClock(left);
+  if(left<=0){clearInterval(duelTimer);duelTimer=null;finishDuelRound().catch(error=>failDuel(error));}
+ },100);
+}
+function failDuel(error){
+ stopDuelTimers();duelStatus(error instanceof Error?error.message:"Ошибка дуэли.");
+ $("duel-start").disabled=false;$("duel-start").textContent="Попробовать ещё раз ↗";duelInProgress=false;
+ if(duelRecorder&&duelRecorder.state!=="inactive"){try{duelRecorder.stop();}catch{}}
+ duelRecorder=null;if(duelStream){duelStream.getTracks().forEach(track=>track.stop());duelStream=null;}
+}
+async function startDuel(){
+ if(duelInProgress)return;
+ const button=$("duel-start");button.disabled=true;button.textContent="Подключаю микрофон…";
+ $("duel-results").replaceChildren();$("duel-comment").hidden=true;
+ try{
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("Этот браузер не поддерживает запись с микрофона. Открой сайт в актуальном Chrome или Safari.");
+  duelStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  duelNames=[$("duel-player-one").value.trim()||"Участник 1",$("duel-player-two").value.trim()||"Участник 2"];
+  const create=await fetch(SUPABASE_URL+"/functions/v1/rap-duel",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_ANON_KEY},body:JSON.stringify({action:"create",player_one:duelNames[0],player_two:duelNames[1],style:style.value==="random"?"trap":style.value})});
+  const created=await create.json();if(!create.ok||!created.duel_id)throw new Error(created.error||"Не удалось создать дуэль.");
+  duelId=created.duel_id;duelInProgress=true;
+  startButton.disabled=true;$("next").disabled=true;button.textContent="Идёт дуэль…";
+  await beginDuelRound(0);
+ }catch(error){failDuel(error);}
+}
+$("duel-start").addEventListener("click",startDuel);
+
 function ensureAudio(){
  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
  if(!AudioContextClass)return false;
