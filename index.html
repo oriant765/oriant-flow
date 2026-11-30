@@ -61,7 +61,7 @@ boombap:[["тетрадь","благодать","печать","опять"],["�
 drill:[["холод","голод","город","повод"],["район","закон","патрон","сезон"],["сталь","мораль","деталь","печаль"],["взгляд","заряд","отряд","подряд"],["ночь","прочь","точь-в-точь","помочь"],["пустым","живым","чужим","своим"],["давление","движение","решение","сражение"],["маски","краски","сказки","опаски"]]
 };
 const SUPABASE_URL="https://sgwryxdurvncrqkzlyqs.supabase.co";
-const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNnd3J5eGR1cnZucXJxazl5cXFzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxOTczODksImV4cCI6MjExMDc3MzM4OX0.U6afLxHI1faWKTaAYEXW2xHDXY6CvLb_JMhtCAG24Mo";
+const SUPABASE_ANON_KEY="sb_publishable_EPQHa4fMy9wwWBO4g9EnsQ_Sxfze_vr";
 const bpm=$("bpm"),style=$("style"),duration=$("duration"),startButton=$("start");
 let audio=null,master=null,beatTimer=null,wordTimer=null,roundTimer=null;
 let running=false,count=0,remaining=60,beat=0,activePack=[],packIndex=0,loadingPack=false;
@@ -89,7 +89,7 @@ function requestAIPack(s){
  loadingPack=true;
  fetch(SUPABASE_URL+"/functions/v1/rap-rhyme-generator",{
   method:"POST",
-  headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY},
+  headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY},
   body:JSON.stringify({style:s})
  }).then(response=>{if(!response.ok)throw new Error("HTTP "+response.status);return response.json();})
  .then(data=>{
@@ -113,7 +113,7 @@ async function generateBatch(){
  try{
   const response=await fetch(SUPABASE_URL+"/functions/v1/rap-rhyme-generator",{
    method:"POST",
-   headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY},
+   headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY},
    body:JSON.stringify({action:"generate_batch",style:selectedStyle(),topic:$("batch-topic").value.trim(),seed_word:$("batch-seed").value.trim()})
   });
   const data=await response.json();
