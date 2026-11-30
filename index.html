@@ -171,7 +171,8 @@ async function generateBatch(){
 $("generate-batch").addEventListener("click",generateBatch);
 
 let duelInProgress=false,duelRecording=false,duelStream=null,duelRecorder=null,duelChunks=[],duelTimer=null,duelDeadline=0;
-let duelId=null,duelPlayerIndex=0,duelPacks=[],duelNames=["Участник 1","Участник 2"];\nlet micAnalyser=null,micSource=null,micFrame=null,micData=null;
+let duelId=null,duelPlayerIndex=0,duelPacks=[],duelNames=["Участник 1","Участник 2"];
+let micAnalyser=null,micSource=null,micFrame=null,micData=null;
 function duelStatus(message){$("duel-status").textContent=message;}
 function duelClock(seconds){const s=Math.max(0,seconds);$("duel-clock").textContent="00:"+String(Math.ceil(s)).padStart(2,"0");}
 
