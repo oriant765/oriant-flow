@@ -28,6 +28,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:#666;font-size
 .duel-panel{margin:0 0 16px}.duel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.duel-title{font:600 27px Oswald;margin-top:7px}.duel-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 14px}.duel-player{width:100%;background:#242424;color:#eee;border:1px solid #3b3b3b;padding:12px;border-radius:8px;font:600 12px Manrope}.duel-stage{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;border:1px solid #373737;background:linear-gradient(120deg,#20251a,#191919);border-radius:12px;padding:18px;margin-top:14px}.duel-person{text-align:center;min-width:0}.duel-person small{display:block;color:#888;font-size:9px;letter-spacing:1.5px;font-weight:800}.duel-person strong{display:block;font:600 19px Oswald;margin-top:5px;overflow-wrap:anywhere}.duel-clock{font:600 43px Oswald;color:var(--lime);font-variant-numeric:tabular-nums}.duel-status{font-size:11px;color:#999;line-height:1.7;margin-top:13px;min-height:18px}.duel-results{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.duel-result-card{border:1px solid #373737;border-radius:10px;padding:14px;background:#202020;min-width:0}.duel-result-card h3{font:600 19px Oswald;margin:0 0 8px}.duel-result-card p{font-size:11px;color:#aaa;line-height:1.6;overflow-wrap:anywhere}.duel-result-card strong{color:var(--lime)}.duel-comment{border:1px solid #373737;border-radius:10px;padding:15px;margin-top:10px;color:#ccc;font-size:12px;line-height:1.7}.duel-transcript{white-space:pre-wrap;max-height:180px;overflow:auto;color:#999;font-size:10px;line-height:1.6;margin-top:9px}
 @media(max-width:760px){.duel-fields,.duel-results{grid-template-columns:1fr}.duel-stage{gap:6px;padding:12px}.duel-clock{font-size:34px}.duel-person strong{font-size:16px}}
 
+.duel-meter{margin-top:14px;border:1px solid #373737;border-radius:10px;padding:12px 14px;background:#202020}.duel-meter-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:10px;letter-spacing:1px;color:#aaa;font-weight:800}.duel-meter-head strong{color:var(--lime);font-variant-numeric:tabular-nums}.duel-meter-track{height:10px;background:#101010;border-radius:99px;overflow:hidden;margin-top:10px;border:1px solid #333}.duel-meter-fill{height:100%;width:0%;border-radius:99px;background:var(--lime);transition:width .07s linear}.duel-meter-note{font-size:10px;color:#888;margin-top:7px;line-height:1.5}
 </style>
 </head>
 <body><div class="wrap">
@@ -65,6 +66,11 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:#666;font-size
   <div class="duel-person"><small>СЕЙЧАС ЧИТАЕТ</small><strong id="duel-current">ГОТОВЫ?</strong></div>
   <div class="duel-clock" id="duel-clock">00:30</div>
   <div class="duel-person"><small>РАУНД</small><strong id="duel-round">1 / 2</strong></div>
+ </div>
+ <div class="duel-meter" id="duel-meter" aria-live="polite">
+  <div class="duel-meter-head"><span>ГРОМКОСТЬ МИКРОФОНА</span><strong id="duel-meter-value">ОЖИДАНИЕ</strong></div>
+  <div class="duel-meter-track"><div class="duel-meter-fill" id="duel-meter-fill"></div></div>
+  <div class="duel-meter-note" id="duel-meter-note">Индикатор покажет уровень голоса во время каждого раунда.</div>
  </div>
  <div class="duel-status" id="duel-status" aria-live="polite">Разреши доступ к микрофону, когда будешь готов начать.</div>
  <div class="duel-results" id="duel-results"></div>
@@ -165,10 +171,45 @@ async function generateBatch(){
 $("generate-batch").addEventListener("click",generateBatch);
 
 let duelInProgress=false,duelRecording=false,duelStream=null,duelRecorder=null,duelChunks=[],duelTimer=null,duelDeadline=0;
-let duelId=null,duelPlayerIndex=0,duelPacks=[],duelNames=["Участник 1","Участник 2"];
+let duelId=null,duelPlayerIndex=0,duelPacks=[],duelNames=["Участник 1","Участник 2"];\nlet micAnalyser=null,micSource=null,micFrame=null,micData=null;
 function duelStatus(message){$("duel-status").textContent=message;}
 function duelClock(seconds){const s=Math.max(0,seconds);$("duel-clock").textContent="00:"+String(Math.ceil(s)).padStart(2,"0");}
-function stopDuelTimers(){clearInterval(duelTimer);duelTimer=null;clearTimers();running=false;duelRecording=false;}
+
+function stopMicMeter(){
+ if(micFrame!==null){cancelAnimationFrame(micFrame);micFrame=null;}
+ if(micSource){try{micSource.disconnect();}catch{}micSource=null;}
+ micAnalyser=null;micData=null;
+ const fill=$("duel-meter-fill"),value=$("duel-meter-value"),note=$("duel-meter-note");
+ if(fill)fill.style.width="0%";
+ if(value)value.textContent="ОЖИДАНИЕ";
+ if(note)note.textContent="Индикатор покажет уровень голоса во время каждого раунда.";
+}
+function startMicMeter(){
+ stopMicMeter();
+ if(!audio||!duelStream)return;
+ try{
+  micSource=audio.createMediaStreamSource(duelStream);
+  micAnalyser=audio.createAnalyser();micAnalyser.fftSize=512;micAnalyser.smoothingTimeConstant=.72;
+  micSource.connect(micAnalyser);micData=new Uint8Array(micAnalyser.fftSize);
+  const fill=$("duel-meter-fill"),value=$("duel-meter-value"),note=$("duel-meter-note");
+  if(note)note.textContent="Говори в микрофон обычным голосом. Если шкала почти пустая — поднеси микрофон ближе.";
+  const draw=()=>{
+   if(!micAnalyser||!micData)return;
+   micAnalyser.getByteTimeDomainData(micData);
+   let sum=0;for(let i=0;i<micData.length;i++){const x=(micData[i]-128)/128;sum+=x*x;}
+   const rms=Math.sqrt(sum/micData.length);
+   const level=Math.min(100,Math.round(rms*420));
+   if(fill)fill.style.width=level+"%";
+   if(value)value.textContent=level<5?"ТИХО":level<18?"СЛАБО":level<55?"НОРМАЛЬНО":"ГРОМКО";
+   if(note&&level<5)note.textContent="Почти не слышно голос. Проверь микрофон и говори громче.";
+   else if(note&&level<18)note.textContent="Сигнал слабый. Попробуй говорить ближе к микрофону.";
+   else if(note)note.textContent="Уровень сигнала виден. Следи, чтобы шкала двигалась во время чтения.";
+   micFrame=requestAnimationFrame(draw);
+  };
+  draw();
+ }catch(error){console.warn("Microphone level meter unavailable:",error);}
+}
+\nfunction stopDuelTimers(){clearInterval(duelTimer);duelTimer=null;clearTimers();running=false;duelRecording=false;stopMicMeter();}
 function showDuelResult(data){
  const results=$("duel-results"),comment=$("duel-comment");results.replaceChildren();comment.hidden=false;
  const result=data.result;
