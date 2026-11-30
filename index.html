@@ -216,7 +216,7 @@ async function finishDuelRound(){
   if(!data.result&&data.judge_error)$("duel-comment").hidden=false;
   duelStatus("Дуэль завершена. Транскрипции и результат сохранены в Supabase.");
   $("duel-start").disabled=false;$("duel-start").textContent="Новая дуэль ↗";
-  duelInProgress=false;
+  duelInProgress=false;startButton.disabled=false;$("next").disabled=false;
   if(duelStream){duelStream.getTracks().forEach(track=>track.stop());duelStream=null;}
   $("duel-current").textContent="ФИНИШ";$("duel-round").textContent="2 / 2";
  }
@@ -239,6 +239,7 @@ async function beginDuelRound(index){
 }
 function failDuel(error){
  stopDuelTimers();duelStatus(error instanceof Error?error.message:"Ошибка дуэли.");
+ startButton.disabled=false;$("next").disabled=false;
  $("duel-start").disabled=false;$("duel-start").textContent="Попробовать ещё раз ↗";duelInProgress=false;
  if(duelRecorder&&duelRecorder.state!=="inactive"){try{duelRecorder.stop();}catch{}}
  duelRecorder=null;if(duelStream){duelStream.getTracks().forEach(track=>track.stop());duelStream=null;}
