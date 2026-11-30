@@ -43,17 +43,6 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:#666;font-size
 <div class="panel"><div class="panel-head"><span class="label">Темп бита</span><span class="label">BPM</span></div><div class="metric"><div class="bpm" id="bpmValue">90 <small>BPM</small></div></div><input id="bpm" type="range" min="60" max="160" value="90"><div class="range-labels"><span>60 · SLOW</span><span>160 · FAST</span></div><div class="field"><label class="label" for="style">Стиль звучания</label><select class="select" id="style"><option value="trap">Trap</option><option value="boombap">Boom bap</option><option value="drill">Drill</option><option value="random">Сюрприз</option></select></div></div>
 <div class="panel"><div class="panel-head"><span class="label">Раунд</span><span class="label">ТАЙМЕР</span></div><div class="timer" id="timer">01:00 <small>мин</small></div><div class="field"><label class="label" for="duration">Длительность</label><select class="select" id="duration"><option value="60">1 минута</option><option value="120">2 минуты</option><option value="180">3 минуты</option><option value="300">5 минут</option></select></div></div>
 </div></section>
-<section class="panel batch-panel">
- <div class="batch-top"><div><div class="label">AI RHYME GENERATOR · 20 × 4</div><div style="font:600 26px Oswald;margin-top:7px">НОВЫЕ РИФМОПАКИ</div></div><button class="btn primary" id="generate-batch">Сгенерировать 20 групп ↗</button></div>
- <p class="batch-desc">Одна генерация создаёт 20 разных рифмующихся групп по четыре слова. Результат сохраняется в Supabase на 24 часа.</p>
- <div class="batch-fields">
-  <input class="batch-input" id="batch-topic" type="text" maxlength="100" placeholder="Тема (необязательно), например: ночной город">
-  <input class="batch-input" id="batch-seed" type="text" maxlength="40" placeholder="Слово для первой рифмы (необязательно)">
- </div>
- <div class="batch-status" id="batch-status" aria-live="polite">Готов к генерации.</div>
- <div class="batch-results" id="batch-results"></div>
-</section>
-
 <section class="panel duel-panel" id="duel-panel">
  <div class="duel-head"><div><div class="label">НАСТРОЙКИ БАТТЛА</div></div><span class="live"><i class="dot"></i><span>2 РАУНДА · 30 СЕКУНД</span></span></div>
  <p class="batch-desc">Два участника читают по очереди. Микрофон записывает каждый раунд, Groq расшифровывает текст, а GPT-6 Luna сравнивает рифмы и выбирает победителя.</p>
@@ -76,6 +65,19 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:#666;font-size
  <div class="duel-results" id="duel-results"></div>
  <div class="duel-comment" id="duel-comment" hidden></div>
 </section>
+
+<section class="panel batch-panel">
+ <div class="batch-top"><div><div class="label">AI RHYME GENERATOR · 20 × 4</div><div style="font:600 26px Oswald;margin-top:7px">НОВЫЕ РИФМОПАКИ</div></div><button class="btn primary" id="generate-batch">Сгенерировать 20 групп ↗</button></div>
+ <p class="batch-desc">Одна генерация создаёт 20 разных рифмующихся групп по четыре слова. Результат сохраняется в Supabase на 24 часа.</p>
+ <div class="batch-fields">
+  <input class="batch-input" id="batch-topic" type="text" maxlength="100" placeholder="Тема (необязательно), например: ночной город">
+  <input class="batch-input" id="batch-seed" type="text" maxlength="40" placeholder="Слово для первой рифмы (необязательно)">
+ </div>
+ <div class="batch-status" id="batch-status" aria-live="polite">Готов к генерации.</div>
+ <div class="batch-results" id="batch-results"></div>
+</section>
+
+
 
 <section class="bottom"><div class="panel info"><div class="icon">♫</div><div><strong>Рифмы по четыре</strong><p>Слова идут наборами по четыре и рифмуются между собой. Успей связать их в строки.</p></div></div><div class="panel info"><div class="icon">↗</div><div><strong>Прокачивай флоу</strong><p>Меняй темп и стиль, тренируй реакцию, ритмику и панчлайны.</p></div></div></section>
 </main><footer><span>ORIANT FLOW © 2026</span><span>СОЗДАНО ДЛЯ ТВОЕГО ФЛОУ</span></footer>
