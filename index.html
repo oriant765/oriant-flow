@@ -223,7 +223,8 @@ async function finishDuelRound(){
  }
 }
 async function beginDuelRound(index){
- duelPlayerIndex=index;duelPacks=[];duelChunks=[];count=0;duelRecording=true;running=true;
+ duelPlayerIndex=index;duelPacks=[];duelChunks=[];count=0;beat=0;duelRecording=true;running=true;
+ try{ensureAudio();if(audio&&audio.state==="suspended")await audio.resume();}catch(error){console.warn("Could not resume duel beat:",error);}
  $("duel-current").textContent=duelNames[index];$("duel-round").textContent=(index+1)+" / 2";
  $("duel-results").replaceChildren();$("duel-comment").hidden=true;
  duelStatus("Запись идёт. Читай в микрофон — осталось 30 секунд.");
@@ -252,6 +253,8 @@ async function startDuel(){
  $("duel-results").replaceChildren();$("duel-comment").hidden=true;
  try{
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("Этот браузер не поддерживает запись с микрофона. Открой сайт в актуальном Chrome или Safari.");
+  if(!ensureAudio())throw new Error("Браузер не поддерживает воспроизведение бита.");
+  await audio.resume();
   duelStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   duelNames=[$("duel-player-one").value.trim()||"Участник 1",$("duel-player-two").value.trim()||"Участник 2"];
   const create=await fetch(SUPABASE_URL+"/functions/v1/rap-duel",{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_ANON_KEY},body:JSON.stringify({action:"create",player_one:duelNames[0],player_two:duelNames[1],style:style.value==="random"?"trap":style.value})});
