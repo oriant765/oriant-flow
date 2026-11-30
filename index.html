@@ -48,7 +48,9 @@ boombap:[["тетрадь","благодать","печать","опять"],["�
 drill:[["холод","голод","город","повод"],["район","закон","патрон","сезон"],["сталь","мораль","деталь","печаль"],["взгляд","заряд","отряд","подряд"],["ночь","прочь","точь-в-точь","помочь"],["пустым","живым","чужим","своим"],["давление","движение","решение","сражение"],["маски","краски","сказки","опаски"]]
 };
 const $=id=>document.getElementById(id);
-let audio,master,beatTimer,wordTimer,roundTimer,running=false,count=0,remaining=60,beat=0,activePack=[],packIndex=0,used={trap:[],boombap:[],drill:[]},loadingPack=false;\nconst SUPABASE_URL="https://sgwryxdurvncrqkzlyqs.supabase.co";\nconst SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNnd3J5eGR1cnZuY3Jxa3pseXFzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxOTczODksImV4cCI6MjExMDc3MzM4OX0.U6afLxHI1faWKTaAYEXW2xHDXY6CvLb_JMhtCAG24Mo";
+let audio,master,beatTimer,wordTimer,roundTimer,running=false,count=0,remaining=60,beat=0,activePack=[],packIndex=0,used={trap:[],boombap:[],drill:[]},loadingPack=false;
+const SUPABASE_URL="https://sgwryxdurvncrqkzlyqs.supabase.co";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNnd3J5eGR1cnZuY3Jxa3pseXFzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxOTczODksImV4cCI6MjExMDc3MzM4OX0.U6afLxHI1faWKTaAYEXW2xHDXY6CvLb_JMhtCAG24Mo";
 const bpm=$("bpm"),style=$("style"),duration=$("duration");
 function chooseStyle(){return style.value==="random"?["trap","boombap","drill"][Math.floor(Math.random()*3)]:style.value}
 function localPack(s){const pool=packs[s],available=pool.map((_,i)=>i).filter(i=>!used[s].includes(i));if(!available.length)used[s]=[];const options=pool.map((_,i)=>i).filter(i=>!used[s].includes(i));const idx=options[Math.floor(Math.random()*options.length)];used[s].push(idx);return pool[idx];}
