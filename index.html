@@ -210,7 +210,8 @@ function startMicMeter(){
   draw();
  }catch(error){console.warn("Microphone level meter unavailable:",error);}
 }
-\nfunction stopDuelTimers(){clearInterval(duelTimer);duelTimer=null;clearTimers();running=false;duelRecording=false;stopMicMeter();}
+
+function stopDuelTimers(){clearInterval(duelTimer);duelTimer=null;clearTimers();running=false;duelRecording=false;stopMicMeter();}
 function showDuelResult(data){
  const results=$("duel-results"),comment=$("duel-comment");results.replaceChildren();comment.hidden=false;
  const result=data.result;
