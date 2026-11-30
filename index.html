@@ -223,7 +223,7 @@ async function finishDuelRound(){
  }
 }
 async function beginDuelRound(index){
- duelPlayerIndex=index;duelPacks=[];duelChunks=[];duelRecording=true;running=true;
+ duelPlayerIndex=index;duelPacks=[];duelChunks=[];count=0;duelRecording=true;running=true;
  $("duel-current").textContent=duelNames[index];$("duel-round").textContent=(index+1)+" / 2";
  $("duel-results").replaceChildren();$("duel-comment").hidden=true;
  duelStatus("Запись идёт. Читай в микрофон — осталось 30 секунд.");
