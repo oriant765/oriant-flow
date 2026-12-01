@@ -345,7 +345,7 @@ function noise(when,len,vol){
 function tick(){
  if(!audio)return;
  const now=audio.currentTime,step=beat%16,s=selectedStyle();
- if(step===0&&beat>0){
+ if((step===0||step===8)&&beat>0){
   beatPosition=(beatPosition+1)%4;updateBeatIndicator();
   if(beatPosition===0)showWord();
  }
