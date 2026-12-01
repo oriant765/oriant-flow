@@ -16,6 +16,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;ba
 .live{display:flex;align-items:center;gap:7px;color:var(--lime);font-size:10px;letter-spacing:1.5px;font-weight:800}.dot{width:7px;height:7px;background:var(--lime);border-radius:50%}
 .word-stage{min-height:225px;border:1px solid #373737;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#292d1d,#191919 62%);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;position:relative;overflow:hidden}
 .word-hint{font-size:10px;letter-spacing:2px;color:#8f927d;text-transform:uppercase;margin-bottom:15px}#word{font:600 clamp(38px,7vw,68px)/1 Oswald;text-transform:uppercase;letter-spacing:1px;color:var(--lime);min-height:68px;display:flex;align-items:center;transition:.12s}#word.pop{transform:scale(1.08);opacity:.5}.word-count{font-size:11px;color:#888;margin-top:15px}
+.beat-indicator{display:flex;gap:9px;justify-content:center;align-items:center;margin-top:19px}.beat-cell{width:24px;height:24px;border:1px solid #596044;border-radius:6px;background:#24271e;position:relative;display:grid;place-items:center;transition:background .12s,border-color .12s,transform .12s}.beat-cell:after{content:"";width:6px;height:6px;border-radius:50%;background:#666d51;transition:background .12s,box-shadow .12s}.beat-cell.active{background:var(--lime);border-color:var(--lime);transform:translateY(-3px)}.beat-cell.active:after{background:#171a0d;box-shadow:0 0 9px #171a0d66}
 .controls{display:flex;gap:10px;margin-top:16px}.btn{border:0;border-radius:9px;padding:14px 18px;font:800 11px Manrope;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer}.primary{background:var(--lime);color:#141414;flex:1}.secondary{background:#292929;color:#eee;border:1px solid #414141}
 .side{display:flex;flex-direction:column;gap:16px}.metric{margin:13px 0 5px}.bpm{font:600 52px Oswald}.bpm small,.timer small{font:500 13px Manrope;color:var(--muted)}input[type=range]{width:100%;accent-color:var(--lime)}.range-labels{display:flex;justify-content:space-between;color:#777;font-size:10px;margin-top:5px}
 .select{width:100%;background:#242424;color:#eee;border:1px solid #3b3b3b;padding:12px;border-radius:8px;font:600 12px Manrope}.field{margin-top:19px}.field .label{display:block;margin-bottom:10px}.timer{font:600 44px Oswald;margin-top:10px}
@@ -37,7 +38,8 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:#666;font-size
 <section class="hero"><div class="eyebrow">Слова на бит,</div><div class="eyebrow" style="margin-top:14px">FREESTYLE BATTLE · 1 VS 1</div><h1><em>РЭП-ДУЭЛЬ</em></h1><p class="sub">Лови ритм, собирай рифмы и превращай четыре слова в одну историю.</p></section>
 <section class="studio"><div class="panel">
 <div class="panel-head"><span class="label">Слова на бит</span><span class="live"><i class="dot"></i><span id="status">ГОТОВ К СТАРТУ</span></span></div>
-<div class="word-stage"><div class="word-hint" id="hint">Твоя следующая рифма начинается здесь</div><div id="word">ПОЕХАЛИ?</div><div class="word-count">СЛОВО <span id="count">0</span> · РИФМОПАК <span id="pack">0/4</span></div></div>
+<div class="word-stage"><div class="word-hint" id="hint">Твоя следующая рифма начинается здесь</div><div id="word">ПОЕХАЛИ?</div><div class="word-count">СЛОВО <span id="count">0</span> · РИФМОПАК <span id="pack">0/4</span></div>
+<div class="beat-indicator" id="beat-indicator" role="progressbar" aria-label="Позиция в цикле из четырёх долей" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1"><span class="beat-cell active"></span><span class="beat-cell"></span><span class="beat-cell"></span><span class="beat-cell"></span></div></div>
 <div class="controls"><button class="btn primary" id="start">▶ &nbsp; Запустить бит</button><button class="btn secondary" id="next">Новое слово ↻</button></div>
 </div><div class="side">
 <div class="panel"><div class="panel-head"><span class="label">Темп бита</span><span class="label">BPM</span></div><div class="metric"><div class="bpm" id="bpmValue">90 <small>BPM</small></div></div><input id="bpm" type="range" min="60" max="160" value="90"><div class="range-labels"><span>60 · SLOW</span><span>160 · FAST</span></div><div class="field"><label class="label" for="style">Стиль звучания</label><select class="select" id="style"><option value="trap">Trap</option><option value="boombap">Boom bap</option><option value="drill">Drill</option><option value="random">Сюрприз</option></select></div></div>
@@ -95,7 +97,7 @@ const SUPABASE_URL="https://sgwryxdurvncrqkzlyqs.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_EPQHa4fMy9wwWBO4g9EnsQ_Sxfze_vr";
 const bpm=$("bpm"),style=$("style"),duration=$("duration"),startButton=$("start");
 let audio=null,master=null,beatCompressor=null,beatTimer=null,wordTimer=null,roundTimer=null;
-let running=false,count=0,remaining=60,beat=0,activePack=[],packIndex=0,loadingPack=false;
+let running=false,count=0,remaining=60,beat=0,beatPosition=0,activePack=[],packIndex=0,loadingPack=false;
 const used={trap:[],boombap:[],drill:[]};
 function selectedStyle(){return style.value==="random"?["trap","boombap","drill"][Math.floor(Math.random()*3)]:style.value;}
 function chooseLocalPack(s){
@@ -136,6 +138,12 @@ function trackDuelPack(pack){
  const signature=pack.join("|").toLowerCase();
  if(duelPacks.some(item=>item.signature===signature))return;
  duelPacks.push({signature,words:pack.slice()});
+}
+function updateBeatIndicator(){
+ const indicator=$("beat-indicator");if(!indicator)return;
+ const cells=indicator.querySelectorAll(".beat-cell");
+ cells.forEach((cell,index)=>cell.classList.toggle("active",index===beatPosition));
+ indicator.setAttribute("aria-valuenow",String(beatPosition+1));
 }
 function showWord(){
  if(!activePack.length||packIndex>=4){
@@ -268,7 +276,7 @@ async function finishDuelRound(){
  }
 }
 async function beginDuelRound(index){
- duelPlayerIndex=index;duelPacks=[];duelChunks=[];count=0;beat=0;duelRecording=true;running=true;
+ duelPlayerIndex=index;duelPacks=[];duelChunks=[];count=0;beat=0;beatPosition=0;updateBeatIndicator();duelRecording=true;running=true;
  try{ensureAudio();if(audio&&audio.state==="suspended")await audio.resume();}catch(error){console.warn("Could not resume duel beat:",error);}
  $("duel-current").textContent=duelNames[index];$("duel-round").textContent=(index+1)+" / 2";
  $("duel-results").replaceChildren();$("duel-comment").hidden=true;
@@ -337,6 +345,10 @@ function noise(when,len,vol){
 function tick(){
  if(!audio)return;
  const now=audio.currentTime,step=beat%16,s=selectedStyle();
+ if(step===0&&beat>0){
+  beatPosition=(beatPosition+1)%4;updateBeatIndicator();
+  if(beatPosition===0)showWord();
+ }
  try{
   if(step%4===0)tone(s==="drill"?48:s==="boombap"?65:52,now,.22,"sine",.55);
   if(step===4||step===12)noise(now,.14,.18);
@@ -346,9 +358,8 @@ function tick(){
  beat++;
 }
 function schedule(){
- clearInterval(beatTimer);clearInterval(wordTimer);
+ clearInterval(beatTimer);
  beatTimer=window.setInterval(tick,60000/Number(bpm.value)/4);
- wordTimer=window.setInterval(showWord,60000/Number(bpm.value)*4);
 }
 function renderTimer(){
  const minutes=String(Math.floor(remaining/60)).padStart(2,"0");
@@ -356,11 +367,11 @@ function renderTimer(){
  $("timer").innerHTML=minutes+":"+seconds+" <small>мин</small>";
 }
 function clearTimers(){
- clearInterval(beatTimer);clearInterval(wordTimer);clearInterval(roundTimer);
- beatTimer=wordTimer=roundTimer=null;
+ clearInterval(beatTimer);clearInterval(roundTimer);
+ beatTimer=roundTimer=null;wordTimer=null;
 }
 function startRound(){
- count=0;remaining=Number(duration.value);beat=0;activePack=[];packIndex=4;
+ count=0;remaining=Number(duration.value);beat=0;beatPosition=0;updateBeatIndicator();activePack=[];packIndex=4;
  Object.keys(used).forEach(key=>used[key]=[]);
  running=true;
  try{ensureAudio();}catch(error){console.warn("Audio unavailable:",error);}
