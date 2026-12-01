@@ -94,7 +94,7 @@ drill:[["холод","голод","город","повод"],["район","за
 const SUPABASE_URL="https://sgwryxdurvncrqkzlyqs.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_EPQHa4fMy9wwWBO4g9EnsQ_Sxfze_vr";
 const bpm=$("bpm"),style=$("style"),duration=$("duration"),startButton=$("start");
-let audio=null,master=null,beatTimer=null,wordTimer=null,roundTimer=null;
+let audio=null,master=null,beatCompressor=null,beatTimer=null,wordTimer=null,roundTimer=null;
 let running=false,count=0,remaining=60,beat=0,activePack=[],packIndex=0,loadingPack=false;
 const used={trap:[],boombap:[],drill:[]};
 function selectedStyle(){return style.value==="random"?["trap","boombap","drill"][Math.floor(Math.random()*3)]:style.value;}
@@ -314,7 +314,7 @@ $("duel-start").addEventListener("click",startDuel);
 function ensureAudio(){
  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
  if(!AudioContextClass)return false;
- if(!audio){audio=new AudioContextClass();master=audio.createGain();master.gain.value=.45;master.connect(audio.destination);}
+ if(!audio){audio=new AudioContextClass();master=audio.createGain();master.gain.value=.82;beatCompressor=audio.createDynamicsCompressor();beatCompressor.threshold.value=-16;beatCompressor.knee.value=10;beatCompressor.ratio.value=4;beatCompressor.attack.value=.004;beatCompressor.release.value=.16;master.connect(beatCompressor);beatCompressor.connect(audio.destination);}
  if(audio.state==="suspended")audio.resume().catch(()=>{});
  return true;
 }
