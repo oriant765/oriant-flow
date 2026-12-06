@@ -29,7 +29,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:#666;font-size
 .duel-panel{margin:0 0 16px}.duel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.duel-title{font:600 27px Oswald;margin-top:7px}.duel-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 14px}.duel-player{width:100%;background:#242424;color:#eee;border:1px solid #3b3b3b;padding:12px;border-radius:8px;font:600 12px Manrope}.duel-stage{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;border:1px solid #373737;background:linear-gradient(120deg,#20251a,#191919);border-radius:12px;padding:18px;margin-top:14px}.duel-person{text-align:center;min-width:0}.duel-person small{display:block;color:#888;font-size:9px;letter-spacing:1.5px;font-weight:800}.duel-person strong{display:block;font:600 19px Oswald;margin-top:5px;overflow-wrap:anywhere}.duel-clock{font:600 43px Oswald;color:var(--lime);font-variant-numeric:tabular-nums}.duel-status{font-size:11px;color:#999;line-height:1.7;margin-top:13px;min-height:18px}.duel-results{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.duel-result-card{border:1px solid #373737;border-radius:10px;padding:14px;background:#202020;min-width:0}.duel-result-card h3{font:600 19px Oswald;margin:0 0 8px}.duel-result-card p{font-size:11px;color:#aaa;line-height:1.6;overflow-wrap:anywhere}.duel-result-card strong{color:var(--lime)}.duel-comment{border:1px solid #373737;border-radius:10px;padding:15px;margin-top:10px;color:#ccc;font-size:12px;line-height:1.7}.duel-transcript{white-space:pre-wrap;max-height:180px;overflow:auto;color:#999;font-size:10px;line-height:1.6;margin-top:9px}
 @media(max-width:760px){.duel-fields,.duel-results{grid-template-columns:1fr}.duel-stage{gap:6px;padding:12px}.duel-clock{font-size:34px}.duel-person strong{font-size:16px}}
 
-.duel-meter{margin-top:14px;border:1px solid #373737;border-radius:10px;padding:12px 14px;background:#202020}.duel-meter-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:10px;letter-spacing:1px;color:#aaa;font-weight:800}.duel-meter-head strong{color:var(--lime);font-variant-numeric:tabular-nums}.duel-meter-track{height:10px;background:#101010;border-radius:99px;overflow:hidden;margin-top:10px;border:1px solid #333}.duel-meter-fill{height:100%;width:0%;border-radius:99px;background:var(--lime);transition:width .07s linear}.duel-meter-note{font-size:10px;color:#888;margin-top:7px;line-height:1.5}
+.duel-meter{margin-top:14px;border:1px solid #373737;border-radius:10px;padding:12px 14px;background:#202020}.duel-meter-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:10px;letter-spacing:1px;color:#aaa;font-weight:800}.duel-meter-head strong{color:var(--lime);font-variant-numeric:tabular-nums}.duel-meter-track{height:10px;background:#101010;border-radius:99px;overflow:hidden;margin-top:10px;border:1px solid #333}.duel-meter-fill{height:100%;width:0%;border-radius:99px;background:var(--lime);transition:width .07s linear}.duel-meter-note{font-size:10px;color:#888;margin-top:7px;line-height:1.5}.test-banner{padding:12px 16px;margin:14px 0 0;border:1px solid #b58b38;border-radius:10px;background:#332813;color:#ffe2a0;font-size:12px;font-weight:800;letter-spacing:.4px}
 </style>
 </head>
 <body><div class="wrap">
@@ -93,8 +93,19 @@ trap:[["мечтал","летал","читал","пропадал"],["неон",
 boombap:[["тетрадь","благодать","печать","опять"],["слова","трава","голова","глава"],["дворы","костры","игры","миры"],["время","бремя","семя","стремя"],["куплет","ответ","рассвет","силуэт"],["строка","река","рука","облака"],["мечтал","искал","писал","сказал"],["путь","вернуть","сомкнуть","рискнуть"]],
 drill:[["холод","голод","город","повод"],["район","закон","патрон","сезон"],["сталь","мораль","деталь","печаль"],["взгляд","заряд","отряд","подряд"],["ночь","прочь","точь-в-точь","помочь"],["пустым","живым","чужим","своим"],["давление","движение","решение","сражение"],["маски","краски","сказки","опаски"]]
 };
-const SUPABASE_URL="https://sgwryxdurvncrqkzlyqs.supabase.co";
-const SUPABASE_ANON_KEY="sb_publishable_EPQHa4fMy9wwWBO4g9EnsQ_Sxfze_vr";
+const IS_TEST_MODE=new URLSearchParams(window.location.search).get("env")==="test";
+const SUPABASE_URL=IS_TEST_MODE
+ ? "https://kzezuaziblfphjczbbit.supabase.co"
+ : "https://sgwryxdurvncrqkzlyqs.supabase.co";
+const SUPABASE_ANON_KEY=IS_TEST_MODE
+ ? "sb_publishable_aiZHuQHx63Vl4SK-gpdt3w_Zm20oFth"
+ : "sb_publishable_EPQHa4fMy9wwWBO4g9EnsQ_Sxfze_vr";
+if(IS_TEST_MODE){
+ const banner=document.createElement("div");
+ banner.className="test-banner";
+ banner.textContent="ТЕСТОВЫЙ РЕЖИМ · данные записываются только в Neon migration-test и тестовый Storage";
+ document.querySelector(".wrap").prepend(banner);
+}
 const bpm=$("bpm"),style=$("style"),duration=$("duration"),startButton=$("start");
 let audio=null,master=null,beatCompressor=null,beatTimer=null,wordTimer=null,roundTimer=null;
 let running=false,count=0,remaining=60,beat=0,beatPosition=0,activePack=[],packIndex=0,loadingPack=false;
