@@ -70,7 +70,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:#666;font-size
 
 <section class="panel batch-panel">
  <div class="batch-top"><div><div class="label">AI RHYME GENERATOR · 20 × 4</div><div style="font:600 26px Oswald;margin-top:7px">НОВЫЕ РИФМОПАКИ</div></div><button class="btn primary" id="generate-batch">Сгенерировать 20 групп ↗</button></div>
- <p class="batch-desc">Одна генерация создаёт 20 разных рифмующихся групп по четыре слова. Результат сохраняется в Supabase на 24 часа.</p>
+ <p class="batch-desc">Одна генерация создаёт 20 разных рифмующихся групп по четыре слова. Результат сохраняется в Neon на 24 часа.</p>
  <div class="batch-fields">
   <input class="batch-input" id="batch-topic" type="text" maxlength="100" placeholder="Тема (необязательно), например: ночной город">
   <input class="batch-input" id="batch-seed" type="text" maxlength="40" placeholder="Слово для первой рифмы (необязательно)">
@@ -268,7 +268,7 @@ async function finishDuelRound(){
   duelStatus("Обе записи расшифрованы. GPT-6 Luna сравнивает выступления…");
   showDuelResult(data);
   if(!data.result&&data.judge_error)$("duel-comment").hidden=false;
-  duelStatus("Дуэль завершена. Транскрипции сохранены в Supabase.");
+  duelStatus("Дуэль завершена. Транскрипции сохранены в Neon.");
   $("duel-start").disabled=false;$("duel-start").textContent="Новая дуэль ↗";
   duelInProgress=false;startButton.disabled=false;$("next").disabled=false;
   if(duelStream){duelStream.getTracks().forEach(track=>track.stop());duelStream=null;}
